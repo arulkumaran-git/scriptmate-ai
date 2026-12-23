@@ -1,6 +1,3 @@
-
-
-
 import os
 from flask import Flask, render_template, request, jsonify
 from google import genai
@@ -104,7 +101,7 @@ Respond in clear, well-organized text.
         client = get_gemini_client()
 
         response = client.models.generate_content(
-            model="gemini-3.8-flash",
+            model="gemini-3.5-flash-lite",
             contents=prompt
         )
 
