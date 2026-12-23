@@ -78,3 +78,39 @@ def get_projects():
     connection.close()
 
     return projects
+
+def save_scene(project_id, scene_number, content):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        INSERT INTO scenes (project_id, scene_number, content)
+        VALUES (?, ?, ?)
+        """,
+        (project_id, scene_number, content)
+    )
+
+    connection.commit()
+    connection.close()
+
+
+def get_scenes(project_id):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        SELECT scene_number, content
+        FROM scenes
+        WHERE project_id = ?
+        ORDER BY scene_number
+        """,
+        (project_id,)
+    )
+
+    scenes = cursor.fetchall()
+    connection.close()
+
+    return scenes
+
