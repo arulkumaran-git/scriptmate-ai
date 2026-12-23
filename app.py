@@ -1,4 +1,5 @@
 
+
 from flask import Flask, render_template, request, jsonify
 
 from database import (
@@ -8,7 +9,9 @@ from database import (
     save_scene,
     get_scenes,
     save_character,
-    get_characters
+    get_characters,
+    save_story_note,
+    get_story_notes
 )
 
 app = Flask(__name__)
@@ -16,17 +19,24 @@ app = Flask(__name__)
 initialize_database()
 
 
+# HOME PAGE
+
 @app.route("/")
 def home():
     return render_template("index.html")
 
 
+# HEALTH CHECK
+
 @app.route("/health")
 def health():
-    return jsonify({"status": "SCRIPTMATE AI is running"})
+    return jsonify({
+        "status": "SCRIPTMATE AI is running",
+        "version": "1.0"
+    })
 
 
-# PROJECT API
+# PROJECT MANAGEMENT
 
 @app.route("/api/projects", methods=["GET"])
 def projects():
@@ -59,7 +69,7 @@ def add_project():
     }), 201
 
 
-# SCENE API
+# SCENE MANAGEMENT
 
 @app.route("/api/projects/<int:project_id>/scenes", methods=["GET"])
 def list_scenes(project_id):
@@ -82,14 +92,18 @@ def add_scene(project_id):
     scene_number = data.get("scene_number")
 
     if not content or type(scene_number) is not int or scene_number < 1:
-        return jsonify({"error": "Valid scene number and content required"}), 400
+        return jsonify({
+            "error": "Valid scene number and content required"
+        }), 400
 
     save_scene(project_id, scene_number, content)
 
-    return jsonify({"message": "Scene saved successfully"}), 201
+    return jsonify({
+        "message": "Scene saved successfully"
+    }), 201
 
 
-# CHARACTER API
+# CHARACTER MANAGEMENT
 
 @app.route("/api/projects/<int:project_id>/characters", methods=["GET"])
 def list_characters(project_id):
@@ -121,10 +135,32 @@ def add_character(project_id):
     }), 201
 
 
+# STORY MEMORY
+
+@app.route("/api/projects/<int:project_id>/notes", methods=["GET"])
+def list_notes(project_id):
+    notes = get_story_notes(project_id)
+
+    return jsonify([
+        {"note": note[0]}
+        for note in notes
+    ])
+
+
+@app.route("/api/projects/<int:project_id>/notes", methods=["POST"])
+def add_note(project_id):
+    data = request.get_json(silent=True) or {}
+    note = data.get("note", "").strip()
+
+    if not note:
+        return jsonify({"error": "Story note is required"}), 400
+
+    save_story_note(project_id, note)
+
+    return jsonify({
+        "message": "Story note saved successfully"
+    }), 201
+
+
 if __name__ == "__main__":
     app.run(debug=True)
-
-
-
-
-
