@@ -114,3 +114,38 @@ def get_scenes(project_id):
 
     return scenes
 
+def save_character(project_id, name, description):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        INSERT INTO characters (project_id, name, description)
+        VALUES (?, ?, ?)
+        """,
+        (project_id, name, description)
+    )
+
+    connection.commit()
+    connection.close()
+
+
+def get_characters(project_id):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        SELECT name, description
+        FROM characters
+        WHERE project_id = ?
+        """,
+        (project_id,)
+    )
+
+    characters = cursor.fetchall()
+    connection.close()
+
+    return characters
+
+
