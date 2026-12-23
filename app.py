@@ -1,8 +1,4 @@
 
-
-
-
-
 from flask import Flask, render_template, request, jsonify
 
 from database import (
@@ -10,7 +6,9 @@ from database import (
     create_project,
     get_projects,
     save_scene,
-    get_scenes
+    get_scenes,
+    save_character,
+    get_characters
 )
 
 app = Flask(__name__)
@@ -25,9 +23,7 @@ def home():
 
 @app.route("/health")
 def health():
-    return jsonify({
-        "status": "SCRIPTMATE AI is running"
-    })
+    return jsonify({"status": "SCRIPTMATE AI is running"})
 
 
 # PROJECT API
@@ -38,11 +34,11 @@ def projects():
 
     return jsonify([
         {
-            "id": project[0],
-            "title": project[1],
-            "created_at": project[2]
+            "id": p[0],
+            "title": p[1],
+            "created_at": p[2]
         }
-        for project in all_projects
+        for p in all_projects
     ])
 
 
@@ -71,10 +67,10 @@ def list_scenes(project_id):
 
     return jsonify([
         {
-            "scene_number": scene[0],
-            "content": scene[1]
+            "scene_number": s[0],
+            "content": s[1]
         }
-        for scene in scenes
+        for s in scenes
     ])
 
 
@@ -85,17 +81,50 @@ def add_scene(project_id):
     content = data.get("content", "").strip()
     scene_number = data.get("scene_number")
 
-    if not content or not isinstance(scene_number, int) or scene_number < 1:
-        return jsonify({
-            "error": "Valid scene number and content required"
-        }), 400
+    if not content or type(scene_number) is not int or scene_number < 1:
+        return jsonify({"error": "Valid scene number and content required"}), 400
 
     save_scene(project_id, scene_number, content)
 
+    return jsonify({"message": "Scene saved successfully"}), 201
+
+
+# CHARACTER API
+
+@app.route("/api/projects/<int:project_id>/characters", methods=["GET"])
+def list_characters(project_id):
+    characters = get_characters(project_id)
+
+    return jsonify([
+        {
+            "name": c[0],
+            "description": c[1]
+        }
+        for c in characters
+    ])
+
+
+@app.route("/api/projects/<int:project_id>/characters", methods=["POST"])
+def add_character(project_id):
+    data = request.get_json(silent=True) or {}
+
+    name = data.get("name", "").strip()
+    description = data.get("description", "").strip()
+
+    if not name:
+        return jsonify({"error": "Character name is required"}), 400
+
+    save_character(project_id, name, description)
+
     return jsonify({
-        "message": "Scene saved successfully"
+        "message": "Character saved successfully"
     }), 201
 
 
 if __name__ == "__main__":
     app.run(debug=True)
+
+
+
+
+
