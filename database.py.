@@ -49,3 +49,32 @@ def initialize_database():
 
     connection.commit()
     connection.close()
+
+def create_project(title):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "INSERT INTO projects (title) VALUES (?)",
+        (title,)
+    )
+
+    project_id = cursor.lastrowid
+    connection.commit()
+    connection.close()
+
+    return project_id
+
+
+def get_projects():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "SELECT id, title, created_at FROM projects ORDER BY id DESC"
+    )
+
+    projects = cursor.fetchall()
+    connection.close()
+
+    return projects
