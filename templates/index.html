@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -184,6 +185,11 @@ button{
  cursor:pointer;
 }
 
+button:disabled{
+ opacity:.6;
+ cursor:wait;
+}
+
 button.secondary{
  background:#211b35;
  border:1px solid #4b3a70;
@@ -195,6 +201,28 @@ button.secondary{
  color:#77718f;
  font-size:11px;
  line-height:1.6;
+}
+
+#results{
+ margin-top:18px;
+}
+
+.result-heading{
+ color:#c6a5ff;
+ font-size:15px;
+ margin-bottom:12px;
+}
+
+.result-content{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ background:#111120;
+ border:1px solid #34294e;
+ border-radius:11px;
+ padding:16px;
+ color:#e4def5;
+ font-size:13px;
+ line-height:1.8;
 }
 
 @media(max-width:850px){
@@ -275,35 +303,107 @@ Write your screenplay. Let your imagination lead."></textarea>
  <div class="ai-card">
   <h3>✧ Generate Scene Ideas</h3>
   <p>Explore three different creative directions for your next scene.</p>
-  <button onclick="demo('Scene ideas')">Explore Ideas</button>
+  <button id="ideasButton" onclick="generateIdeas()">Explore Ideas</button>
  </div>
 
  <div class="ai-card">
   <h3>◈ Improve This Scene</h3>
   <p>Explore ways to improve emotion, suspense and cinematic impact.</p>
-  <button class="secondary" onclick="demo('Scene improvement')">Improve Scene</button>
+  <button class="secondary" onclick="comingSoon('Scene improvement')">Improve Scene</button>
  </div>
 
  <div class="ai-card">
   <h3>◇ Dialogue Studio</h3>
   <p>Develop natural and memorable character conversations.</p>
-  <button class="secondary" onclick="demo('Dialogue')">Create Dialogue</button>
+  <button class="secondary" onclick="comingSoon('Dialogue Studio')">Create Dialogue</button>
  </div>
 
- <div class="note" id="message">
-  AI tools will become active after we connect the AI backend.
+ <div id="message" class="note">
+  Your AI Co-Writer is ready. Write your screenplay and explore ideas.
   Your screenplay remains under your creative control.
  </div>
+
+ <div id="results"></div>
 
 </aside>
 
 </main>
 
 <script>
-function demo(tool){
- document.getElementById("message").innerText =
- tool + " will be connected to the AI engine in a later step.";
+
+async function generateIdeas(){
+
+ const screenplay = document.getElementById("script").value.trim();
+ const button = document.getElementById("ideasButton");
+ const message = document.getElementById("message");
+ const results = document.getElementById("results");
+
+ if(!screenplay){
+  message.innerText = "Please write or paste your screenplay before exploring ideas.";
+  results.innerHTML = "";
+  return;
+ }
+
+ button.disabled = true;
+ button.innerText = "Generating...";
+ message.innerText = "Gemini is studying your screenplay and developing three creative directions...";
+ results.innerHTML = "";
+
+ try{
+
+  const response = await fetch("/api/generate-ideas",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json"
+   },
+   body:JSON.stringify({
+    screenplay:screenplay
+   })
+  });
+
+  const data = await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || "Something went wrong.");
+  }
+
+  if(!data.ideas){
+   throw new Error("AI returned no suggestions. Please try again.");
+  }
+
+  message.innerText = "Your creative possibilities are ready. Choose the direction you like.";
+
+  const heading = document.createElement("h3");
+  heading.className = "result-heading";
+  heading.textContent = "✦ THREE CREATIVE DIRECTIONS";
+
+  const content = document.createElement("div");
+  content.className = "result-content";
+  content.textContent = data.ideas;
+
+  results.appendChild(heading);
+  results.appendChild(content);
+
+ }catch(error){
+
+  message.innerText = "Unable to generate ideas: " + error.message;
+
+ }finally{
+
+  button.disabled = false;
+  button.innerText = "Explore Ideas";
+
+ }
+
 }
+
+function comingSoon(tool){
+
+ document.getElementById("message").innerText =
+ tool + " will be connected in a future update.";
+
+}
+
 </script>
 
 </body>
