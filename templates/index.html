@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCRIPTMATE AI</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:#090914;
+ color:#f5f3ff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+
+header{
+ height:65px;
+ padding:0 22px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ border-bottom:1px solid #25243b;
+ background:#10101e;
+}
+
+.logo{
+ font-size:21px;
+ font-weight:bold;
+ letter-spacing:1px;
+}
+.logo span{color:#9b78ff}
+
+.status{
+ color:#a99bcf;
+ font-size:12px;
+}
+
+main{
+ display:grid;
+ grid-template-columns:190px 1fr 290px;
+ min-height:calc(100vh - 65px);
+}
+
+.sidebar{
+ padding:22px 15px;
+ background:#10101e;
+ border-right:1px solid #25243b;
+}
+
+.section-label{
+ color:#77718f;
+ font-size:10px;
+ letter-spacing:2px;
+ margin:15px 8px;
+}
+
+.nav{
+ padding:12px;
+ margin-bottom:7px;
+ border-radius:9px;
+ color:#b9b3d0;
+ font-size:13px;
+}
+
+.nav.active{
+ background:#292044;
+ color:#c6aaff;
+ border:1px solid #59418a;
+}
+
+.workspace{
+ padding:25px;
+ min-width:0;
+}
+
+.project{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:22px;
+ gap:10px;
+}
+
+.project h2{font-size:20px}
+.project p{font-size:12px;color:#89839f;margin-top:6px}
+
+.tag{
+ color:#c7a8ff;
+ background:#241a3c;
+ padding:7px 10px;
+ border-radius:20px;
+ font-size:11px;
+}
+
+.editor{
+ background:#111120;
+ border:1px solid #29263e;
+ border-radius:13px;
+ overflow:hidden;
+}
+
+.editor-head{
+ padding:15px;
+ border-bottom:1px solid #29263e;
+ display:flex;
+ justify-content:space-between;
+ color:#bdb5d5;
+ font-size:12px;
+}
+
+textarea{
+ width:100%;
+ min-height:390px;
+ resize:vertical;
+ background:#111120;
+ border:0;
+ outline:0;
+ color:#eee9ff;
+ padding:22px;
+ font-size:15px;
+ line-height:1.9;
+ font-family:Georgia,serif;
+}
+
+textarea::placeholder{color:#625d78}
+
+.editor-foot{
+ padding:12px 16px;
+ border-top:1px solid #29263e;
+ color:#77718f;
+ font-size:11px;
+}
+
+.ai-panel{
+ padding:22px 17px;
+ background:#10101e;
+ border-left:1px solid #25243b;
+}
+
+.ai-title{
+ font-size:17px;
+ margin-bottom:8px;
+}
+
+.ai-sub{
+ color:#8b85a5;
+ font-size:12px;
+ line-height:1.6;
+ margin-bottom:22px;
+}
+
+.ai-card{
+ padding:15px;
+ border:1px solid #34294e;
+ background:linear-gradient(135deg,#1c1730,#111120);
+ border-radius:11px;
+ margin-bottom:12px;
+}
+
+.ai-card h3{
+ font-size:13px;
+ margin-bottom:7px;
+ color:#c6a5ff;
+}
+
+.ai-card p{
+ font-size:11px;
+ color:#aaa2c3;
+ line-height:1.6;
+}
+
+button{
+ width:100%;
+ padding:12px;
+ border:0;
+ border-radius:8px;
+ color:white;
+ background:linear-gradient(90deg,#7544d8,#4775e8);
+ font-weight:bold;
+ margin-top:12px;
+ cursor:pointer;
+}
+
+button.secondary{
+ background:#211b35;
+ border:1px solid #4b3a70;
+ color:#d6c5ff;
+}
+
+.note{
+ margin-top:18px;
+ color:#77718f;
+ font-size:11px;
+ line-height:1.6;
+}
+
+@media(max-width:850px){
+ main{grid-template-columns:1fr}
+ .sidebar{display:none}
+ .workspace{padding:17px}
+ .ai-panel{
+  border-left:0;
+  border-top:1px solid #25243b;
+ }
+ textarea{min-height:300px}
+ header{padding:0 15px}
+ .project{align-items:flex-start}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">SCRIPT<span>MATE</span> AI</div>
+ <div class="status">● WRITER STUDIO</div>
+</header>
+
+<main>
+
+<aside class="sidebar">
+ <div class="section-label">WORKSPACE</div>
+ <div class="nav active">✦ Screenplay Editor</div>
+ <div class="nav">◈ My Projects</div>
+ <div class="nav">◎ Characters</div>
+ <div class="nav">⌘ Story Memory</div>
+
+ <div class="section-label">TOOLS</div>
+ <div class="nav">✧ Scene Ideas</div>
+ <div class="nav">◇ Dialogue Studio</div>
+ <div class="nav">◉ Plot Analysis</div>
+</aside>
+
+<section class="workspace">
+
+ <div class="project">
+  <div>
+   <h2>My Screenplay</h2>
+   <p>Your creative space. Your story. Your rules.</p>
+  </div>
+  <div class="tag">● Draft</div>
+ </div>
+
+ <div class="editor">
+  <div class="editor-head">
+   <span>SCENE 01 · SCREENPLAY</span>
+   <span>✧ WRITER MODE</span>
+  </div>
+
+  <textarea id="script" placeholder="FADE IN:
+
+EXT. LOCATION - DAY
+
+Describe your scene here...
+
+Write your screenplay. Let your imagination lead."></textarea>
+
+  <div class="editor-foot">
+   YOUR IDEAS BELONG TO YOU · WRITE FREELY
+  </div>
+ </div>
+
+</section>
+
+<aside class="ai-panel">
+
+ <div class="ai-title">✦ AI Co-Writer</div>
+ <div class="ai-sub">
+  Stuck in a scene? Explore possibilities without losing control of your story.
+ </div>
+
+ <div class="ai-card">
+  <h3>✧ Generate Scene Ideas</h3>
+  <p>Explore three different creative directions for your next scene.</p>
+  <button onclick="demo('Scene ideas')">Explore Ideas</button>
+ </div>
+
+ <div class="ai-card">
+  <h3>◈ Improve This Scene</h3>
+  <p>Explore ways to improve emotion, suspense and cinematic impact.</p>
+  <button class="secondary" onclick="demo('Scene improvement')">Improve Scene</button>
+ </div>
+
+ <div class="ai-card">
+  <h3>◇ Dialogue Studio</h3>
+  <p>Develop natural and memorable character conversations.</p>
+  <button class="secondary" onclick="demo('Dialogue')">Create Dialogue</button>
+ </div>
+
+ <div class="note" id="message">
+  AI tools will become active after we connect the AI backend.
+  Your screenplay remains under your creative control.
+ </div>
+
+</aside>
+
+</main>
+
+<script>
+function demo(tool){
+ document.getElementById("message").innerText =
+ tool + " will be connected to the AI engine in a later step.";
+}
+</script>
+
+</body>
+</html>
