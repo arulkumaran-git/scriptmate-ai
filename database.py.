@@ -148,4 +148,40 @@ def get_characters(project_id):
 
     return characters
 
+def save_story_note(project_id, note):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        INSERT INTO story_notes (project_id, note)
+        VALUES (?, ?)
+        """,
+        (project_id, note)
+    )
+
+    connection.commit()
+    connection.close()
+
+
+def get_story_notes(project_id):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        SELECT note
+        FROM story_notes
+        WHERE project_id = ?
+        ORDER BY id
+        """,
+        (project_id,)
+    )
+
+    notes = cursor.fetchall()
+    connection.close()
+
+    return notes
+
+
 
